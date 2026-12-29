@@ -1,0 +1,41 @@
+(function () {
+  var c = window.KEDAI || {};
+  document.querySelectorAll('[data-penulis]').forEach(function (n) { if (c.penulis) n.textContent = ', oleh ' + c.penulis; });
+  document.querySelectorAll('[data-hubungi]').forEach(function (n) {
+    if (!c.hubungi) return;
+    var emel = c.hubungi.indexOf('@') > 0, a = document.createElement('a');
+    a.href = emel ? 'mailto:' + c.hubungi : 'https://wa.me/' + c.hubungi.replace(/\D/g, '').replace(/^0/, '60');
+    a.textContent = c.hubungi; a.style.color = '#1f5b67';
+    n.append(emel ? 'E-mel: ' : 'WhatsApp: ', a, ' \u00a0 ');
+  });
+  var gagal = document.getElementById('gagal');
+  if (gagal && new URLSearchParams(location.search).get('billplz[paid]') === 'false') {
+    gagal.hidden = false; document.getElementById('berjaya').hidden = true;
+  }
+  var f = document.getElementById('borang');
+  if (!f) return;
+  var ralat = document.getElementById('ralat'), butang = f.querySelector('button'), label = butang.textContent;
+  function tunjuk(m, medan) {
+    ralat.textContent = m; butang.disabled = false; butang.textContent = label;
+    if (medan) { medan.setAttribute('aria-invalid', 'true'); medan.focus(); }
+  }
+  window.addEventListener('pageshow', function () { butang.disabled = false; butang.textContent = label; });
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    ralat.textContent = ''; [f.nama, f.emel].forEach(function (i) { i.removeAttribute('aria-invalid'); });
+    if (f.nama.value.trim().length < 2) return tunjuk('Sila isi nama anda.', f.nama);
+    if (!f.emel.value.trim() || !f.emel.checkValidity()) return tunjuk('Sila isi alamat e-mel yang betul.', f.emel);
+    if (!c.api) return tunjuk('Pembelian belum dibuka. Sila kembali sebentar lagi.');
+    butang.disabled = true; butang.textContent = 'Menyediakan bil…';
+    // text/plain mengelakkan semakan preflight, yang tidak disokong oleh Apps Script
+    fetch(c.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ nama: f.nama.value, emel: f.emel.value, telefon: f.telefon.value, laman: f.laman.value }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d.ok) return tunjuk(d.mesej);
+        if (!/^https:\/\/www\.billplz(-sandbox)?\.com\//.test(d.url)) return tunjuk('Pautan bayaran tidak sah. Sila hubungi kami.');
+        location.href = d.url;
+      })
+      .catch(function () { tunjuk('Sambungan terputus. Semak internet anda dan cuba lagi.'); });
+  });
+})();

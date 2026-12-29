@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: ramadan-penuh-makna
+    runtime: static
+    buildCommand: node build.js
+    staticPublishPath: ./public
+    envVars:
+      - key: APPS_SCRIPT_URL
+        sync: false
+      - key: PENULIS
+        sync: false
+      - key: HUBUNGI
+        sync: false
