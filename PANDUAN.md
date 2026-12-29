@@ -45,6 +45,6 @@ Isi Environment pada static site: `APPS_SCRIPT_URL` (URL `/exec`), `PENULIS`, da
 
 - **Pembeli tidak terima ebook:** dalam helaian Pesanan, pilih barisnya, kemudian **Kedai ebook > Hantar semula ebook**. Jika menu itu tiada (skrip dibuat berasingan daripada Sheet), tukar Status kepada `DIBAYAR` dan ebook dihantar semula dalam masa 10 minit.
 - **Had e-mel:** akaun Gmail biasa boleh menghantar kepada 100 penerima sehari, Google Workspace 1,500. Pesanan yang melebihi had dihantar secara automatik selepas kuota pulih.
-- **Tukar harga:** ubah `HARGA_SEN` dalam `Kod.gs` dan semua "RM19.90" dalam laman web.
+- **Tukar harga:** ubah `HARGA_SEN` dalam `Kod.gs` dan semua "RM19.90" dalam laman web. Ubah juga `19.90` dalam `pixel.js` dan `beli.js`.
 - **Selepas mengubah kod:** Deploy > Manage deployments > Edit > New version. URL kekal sama.
 - **Kemas kini ebook:** klik kanan fail dalam Drive > Manage versions. ID fail kekal sama.

@@ -27,6 +27,7 @@
     if (!f.emel.value.trim() || !f.emel.checkValidity()) return tunjuk('Sila isi alamat e-mel yang betul.', f.emel);
     if (!c.api) return tunjuk('Pembelian belum dibuka. Sila kembali sebentar lagi.');
     butang.disabled = true; butang.textContent = 'Menyediakan bil…';
+    if (window.fbq && !f.dataset.dikira) { f.dataset.dikira = '1'; fbq('track', 'InitiateCheckout', { value: 19.90, currency: 'MYR' }); }
     // text/plain mengelakkan semakan preflight, yang tidak disokong oleh Apps Script
     fetch(c.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ nama: f.nama.value, emel: f.emel.value, telefon: f.telefon.value, laman: f.laman.value }) })
