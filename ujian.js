@@ -2,10 +2,10 @@ const fs=require('fs'),vm=require('vm'),crypto=require('crypto'),assert=require(
 const props={BILLPLZ_API_KEY:'k',BILLPLZ_XSIGNATURE:'S-s7b4yWpp9h7rrkNM1i3Z_g',BILLPLZ_COLLECTION_ID:'col',BILLPLZ_MODE:'sandbox',EBOOK_FILE_ID:'f',SITE_URL:'https://x.onrender.com/',WEBAPP_URL:'https://script.google.com/macros/s/A/exec'};
 const sheets={},bills={},mails=[];let quota=5,ctr=0;const strip=x=>typeof x==='string'&&x[0]==="'"?x.slice(1):x;
 const mk=()=>{const d=[];return{d,appendRow:r=>{r.forEach(x=>{if(typeof x==='string'&&/^[=+]/.test(x))throw Error('formula '+x)});d.push(r.map(strip))},setFrozenRows(){},getLastRow:()=>d.length,getRange:(r,c,n=1,m=1)=>({getValues:()=>Array.from({length:n},(_,i)=>d[r-1+i].slice(c-1,c-1+m)),getValue:()=>d[r-1][c-1],setValue:v=>{d[r-1][c-1]=strip(v)},setValues:v=>v.forEach((row,i)=>row.forEach((x,j)=>d[r-1+i][c-1+j]=strip(x))),setFontWeight(){}})}};
-const book={getId:()=>'b',getSheetByName:n=>sheets[n],insertSheet:n=>sheets[n]=mk()};
+const book={getId:()=>'b',getUrl:()=>'u',getSheetByName:n=>sheets[n],insertSheet:n=>sheets[n]=mk()};
 const cache={};
 const ctx={console:{error(){},warn(){}},Logger:{log(){}},PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]??null,setProperty:(k,v)=>props[k]=v})},
-SpreadsheetApp:{getActiveSpreadsheet:()=>book,openById:()=>book,flush(){}},DriveApp:{getFileById:()=>({getMimeType:()=>'application/pdf',getName:()=>'e',getBlob:()=>({setName:n=>n})})},
+SpreadsheetApp:{getActiveSpreadsheet:()=>null,create:()=>book,openById:()=>book,flush(){}},DriveApp:{getFileById:()=>({getMimeType:()=>'application/pdf',getName:()=>'e',getBlob:()=>({setName:n=>n})})},
 ScriptApp:{getProjectTriggers:()=>[],newTrigger:()=>({timeBased:()=>({everyMinutes:()=>({create(){}})})})},MailApp:{getRemainingDailyQuota:()=>quota,sendEmail:m=>{mails.push(m);quota--}},
 CacheService:{getScriptCache:()=>({get:k=>cache[k],put:(k,v)=>cache[k]=v})},LockService:{getScriptLock:()=>({waitLock(){},releaseLock(){}})},
 HtmlService:{createHtmlOutput:t=>({html:t})},ContentService:{MimeType:{JSON:1},createTextOutput:t=>({setMimeType:()=>JSON.parse(t)})},
@@ -26,4 +26,5 @@ t('callback sah menghantar ebook sekali sahaja',()=>{pay('b1');for(let i=0;i<3;i
 t('callback terlepas ditemui semakan berkala',()=>{post({nama:'Siti',emel:'s@b.com'});pay('b2');P[2][0]='2026-01-01 00:00:00';ctx.semakBerkala();assert.equal(mails.length,2)});
 t('kuota habis: cuba semula kemudian',()=>{quota=0;post({nama:'Abu',emel:'a@b.com'});pay('b3');cb(sign({id:'b3',paid:'true'}));assert.equal(P[3][7],'DIBAYAR');quota=9;ctx.semakBerkala();assert.equal(P[3][7],'EBOOK DIHANTAR');assert.equal(C.length,3);assert.equal(C[1][5],2);assert.equal(Math.round(C[1][6]*100),3980)});
 t('had cubaan',()=>{let r;for(let i=0;i<7;i++)r=post({nama:'Bot',emel:'z@z.com'});assert(!r.ok)});
+t('status DIBAYAR secara manual menghantar semula',()=>{const m=mails.length;P[1][7]='DIBAYAR';ctx.semakBerkala();assert.equal(mails.length,m+1);assert.equal(C[1][5],2)});
 console.log(n+' ujian lulus');

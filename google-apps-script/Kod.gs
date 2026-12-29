@@ -26,8 +26,11 @@ var S = { TUNGGU: 'MENUNGGU BAYARAN', BAYAR: 'DIBAYAR', PROSES: 'SEDANG DIHANTAR
 /** Jalankan sekali selepas Script properties diisi. */
 function pasang() {
   ['BILLPLZ_API_KEY', 'BILLPLZ_XSIGNATURE', 'BILLPLZ_COLLECTION_ID', 'BILLPLZ_MODE', 'EBOOK_FILE_ID', 'SITE_URL'].forEach(tetapan_);
-  var buku = SpreadsheetApp.getActiveSpreadsheet();
-  PropertiesService.getScriptProperties().setProperty('SHEET_ID', buku.getId());
+  var simpan = PropertiesService.getScriptProperties(), idBuku = simpan.getProperty('SHEET_ID');
+  var buku = idBuku ? SpreadsheetApp.openById(idBuku)
+    : SpreadsheetApp.getActiveSpreadsheet() || SpreadsheetApp.create('Kedai Ramadan Penuh Makna');
+  simpan.setProperty('SHEET_ID', buku.getId());
+  Logger.log('Google Sheet: ' + buku.getUrl());
   helaian_('Pesanan', KEPALA_PESANAN);
   helaian_('Pelanggan', KEPALA_PELANGGAN);
   var fail = DriveApp.getFileById(tetapan_('EBOOK_FILE_ID'));

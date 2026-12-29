@@ -22,7 +22,7 @@ Jangan hantar kunci Billplz kepada sesiapa atau simpan dalam GitHub. Kunci hanya
 | `SITE_URL` | URL laman Render |
 | `WEBAPP_URL` | URL `/exec` daripada langkah 4 |
 
-6. Kembali ke Editor, pilih fungsi `pasang`, klik **Run** dan benarkan akses. Log patut memaparkan "Siap".
+6. Kembali ke Editor, pilih fungsi `pasang`, klik **Run** dan benarkan akses. Log patut memaparkan "Siap" dan pautan Google Sheet. Jika skrip tidak dibuat dari dalam Sheet, Sheet baharu dicipta secara automatik.
 
 ## B. Billplz
 
@@ -43,7 +43,7 @@ Isi Environment pada static site: `APPS_SCRIPT_URL` (URL `/exec`), `PENULIS`, da
 
 ## Perkara biasa
 
-- **Pembeli tidak terima ebook:** dalam helaian Pesanan, pilih barisnya, kemudian **Kedai ebook > Hantar semula ebook**.
+- **Pembeli tidak terima ebook:** dalam helaian Pesanan, pilih barisnya, kemudian **Kedai ebook > Hantar semula ebook**. Jika menu itu tiada (skrip dibuat berasingan daripada Sheet), tukar Status kepada `DIBAYAR` dan ebook dihantar semula dalam masa 10 minit.
 - **Had e-mel:** akaun Gmail biasa boleh menghantar kepada 100 penerima sehari, Google Workspace 1,500. Pesanan yang melebihi had dihantar secara automatik selepas kuota pulih.
 - **Tukar harga:** ubah `HARGA_SEN` dalam `Kod.gs` dan semua "RM19.90" dalam laman web.
 - **Selepas mengubah kod:** Deploy > Manage deployments > Edit > New version. URL kekal sama.
