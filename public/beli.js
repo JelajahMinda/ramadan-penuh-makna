@@ -19,6 +19,23 @@
     ralat.textContent = m; butang.disabled = false; butang.textContent = label;
     if (medan) { medan.setAttribute('aria-invalid', 'true'); medan.focus(); }
   }
+  // Kiraan untuk iklan: sampai ke borang, kemudian mula mengisi. Tiada nama atau e-mel dihantar.
+  var bayar = document.getElementById('bayar'), bar = document.getElementById('bar'), atas = document.querySelector('header');
+  function kira(cara, nama, data) { if (window.fbq) fbq(cara, nama, data); }
+  if (window.IntersectionObserver) {
+    var lihat = new IntersectionObserver(function (e) {
+      if (!e[0].isIntersecting) return;
+      lihat.disconnect(); kira('track', 'ViewContent', { content_name: 'Borang beli', value: 19.90, currency: 'MYR' });
+    }, { threshold: 0.4 });
+    lihat.observe(bayar);
+    // Butang bawah skrin telefon: tersembunyi di bahagian paling atas dan semasa borang kelihatan
+    var kelihatan = {}, pantau = new IntersectionObserver(function (e) {
+      e.forEach(function (i) { kelihatan[i.target.id || 'atas'] = i.isIntersecting; });
+      bar.classList.toggle('nampak', !kelihatan.atas && !kelihatan.bayar);
+    });
+    pantau.observe(atas); pantau.observe(bayar);
+  }
+  f.addEventListener('input', function () { kira('trackCustom', 'MulaIsiBorang'); }, { once: true });
   window.addEventListener('pageshow', function () { butang.disabled = false; butang.textContent = label; });
   f.addEventListener('submit', function (e) {
     e.preventDefault();
