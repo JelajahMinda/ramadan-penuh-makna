@@ -20,7 +20,7 @@
     if (medan) { medan.setAttribute('aria-invalid', 'true'); medan.focus(); }
   }
   // Kiraan untuk iklan: sampai ke borang, kemudian mula mengisi. Tiada nama atau e-mel dihantar.
-  var bayar = document.getElementById('bayar'), bar = document.getElementById('bar'), atas = document.querySelector('header');
+  var bayar = document.getElementById('bayar'), bar = document.getElementById('bar');
   function kira(cara, nama, data) { if (window.fbq) fbq(cara, nama, data); }
   if (window.IntersectionObserver) {
     var lihat = new IntersectionObserver(function (e) {
@@ -28,12 +28,12 @@
       lihat.disconnect(); kira('track', 'ViewContent', { content_name: 'Borang beli', value: 19.90, currency: 'MYR' });
     }, { threshold: 0.4 });
     lihat.observe(bayar);
-    // Butang bawah skrin telefon: tersembunyi di bahagian paling atas dan semasa borang kelihatan
-    var kelihatan = {}, pantau = new IntersectionObserver(function (e) {
-      e.forEach(function (i) { kelihatan[i.target.id || 'atas'] = i.isIntersecting; });
-      bar.classList.toggle('nampak', !kelihatan.atas && !kelihatan.bayar);
+    // Butang bawah skrin telefon: tersembunyi apabila borang atau butang beli lain kelihatan
+    var kelihatan = new Set(), pantau = new IntersectionObserver(function (e) {
+      e.forEach(function (i) { kelihatan[i.isIntersecting ? 'add' : 'delete'](i.target); });
+      bar.classList.toggle('nampak', !kelihatan.size);
     });
-    pantau.observe(atas); pantau.observe(bayar);
+    [document.querySelector('header'), document.querySelector('#video a'), bayar].forEach(function (n) { pantau.observe(n); });
   }
   f.addEventListener('input', function () { kira('trackCustom', 'MulaIsiBorang'); }, { once: true });
   window.addEventListener('pageshow', function () { butang.disabled = false; butang.textContent = label; });
