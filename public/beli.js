@@ -36,6 +36,12 @@
     [document.querySelector('header'), document.querySelector('#video a'), bayar].forEach(function (n) { pantau.observe(n); });
   }
   f.addEventListener('input', function () { kira('trackCustom', 'MulaIsiBorang'); }, { once: true });
+  // Tontonan video laman: main, separuh dan habis, sekali setiap satu bagi setiap lawatan
+  var video = document.querySelector('#video video'), dikira = {};
+  function tonton(nama) { if (!dikira[nama]) { dikira[nama] = 1; kira('trackCustom', nama); } }
+  video.addEventListener('play', function () { tonton('VideoMain'); });
+  video.addEventListener('timeupdate', function () { if (video.currentTime >= video.duration / 2) tonton('VideoSeparuh'); });
+  video.addEventListener('ended', function () { tonton('VideoHabis'); });
   window.addEventListener('pageshow', function () { butang.disabled = false; butang.textContent = label; });
   f.addEventListener('submit', function (e) {
     e.preventDefault();
